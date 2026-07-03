@@ -100,86 +100,129 @@ export default function App() {
   });
 
   // Load Data
-  const loadAllData = async () => {
-    try {
-      setLoading(true);
-      const [
-        loadedStudents,
-        loadedTeachers,
-        loadedEvals,
-        loadedGroups,
-        loadedSessions,
-        loadedAttendance,
-        loadedTransactions,
-        loadedInvoices,
-        loadedQuestions,
-        loadedQuizzes,
-        loadedQuizSubs,
-        loadedHw,
-        loadedHwSubs,
-        loadedNotes,
-        loadedSettings,
-        loadedGrades
-      ] = await Promise.all([
-        api.getStudents(),
-        api.getTeachers(),
-        api.getEvaluations(),
-        api.getClassGroups(),
-        api.getSessions(),
-        api.getAttendance(),
-        api.getTransactions(),
-        api.getInvoices(),
-        api.getQuestions(),
-        api.getQuizzes(),
-        api.getQuizSubmissions(),
-        api.getHomework(),
-        api.getHomeworkSubmissions(),
-        api.getNotifications(),
-        api.getSettings(),
-        api.getGrades()
-      ]);
-
-      setStudents(loadedStudents);
-      setTeachers(loadedTeachers);
-      setEvaluations(loadedEvals);
-      setClassGroups(loadedGroups);
-      setSessions(loadedSessions);
-      setAttendance(loadedAttendance);
-      setTransactions(loadedTransactions);
-      setInvoices(loadedInvoices);
-      setQuestions(loadedQuestions);
-      setQuizzes(loadedQuizzes);
-      setQuizSubmissions(loadedQuizSubs);
-      setHomework(loadedHw);
-      setHomeworkSubmissions(loadedHwSubs);
-      setNotifications(loadedNotes);
-      setGrades(loadedGrades);
-      
-      if (loadedSettings && loadedSettings.length > 0) {
-        setSettings(loadedSettings[0]);
-      }
-
-      // Pre-select active IDs
-      if (loadedStudents.length > 0 && !loadedStudents.some(s => s.id === activeStudentId)) {
-        setActiveStudentId(loadedStudents[0].id);
-      }
-      if (loadedTeachers.length > 0 && !loadedTeachers.some(t => t.id === activeTeacherId)) {
-        setActiveTeacherId(loadedTeachers[0].id);
-      }
-    } catch (e) {
-      console.error('Failed to load real data', e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadAllData();
+    setLoading(true);
+    let loadedCount = 0;
+    const totalCollections = 16;
+    
+    const checkLoadingFinished = () => {
+      loadedCount++;
+      if (loadedCount >= totalCollections) {
+        setLoading(false);
+      }
+    };
+
+    const unsubStudents = api.subscribeStudents((data) => {
+      setStudents(data);
+      if (data.length > 0) {
+        setActiveStudentId(prev => prev || data[0].id);
+      }
+      checkLoadingFinished();
+    });
+
+    const unsubTeachers = api.subscribeTeachers((data) => {
+      setTeachers(data);
+      if (data.length > 0) {
+        setActiveTeacherId(prev => prev || data[0].id);
+      }
+      checkLoadingFinished();
+    });
+
+    const unsubEvaluations = api.subscribeEvaluations((data) => {
+      setEvaluations(data);
+      checkLoadingFinished();
+    });
+
+    const unsubClassGroups = api.subscribeClassGroups((data) => {
+      setClassGroups(data);
+      checkLoadingFinished();
+    });
+
+    const unsubSessions = api.subscribeSessions((data) => {
+      setSessions(data);
+      checkLoadingFinished();
+    });
+
+    const unsubAttendance = api.subscribeAttendance((data) => {
+      setAttendance(data);
+      checkLoadingFinished();
+    });
+
+    const unsubTransactions = api.subscribeTransactions((data) => {
+      setTransactions(data);
+      checkLoadingFinished();
+    });
+
+    const unsubInvoices = api.subscribeInvoices((data) => {
+      setInvoices(data);
+      checkLoadingFinished();
+    });
+
+    const unsubQuestions = api.subscribeQuestions((data) => {
+      setQuestions(data);
+      checkLoadingFinished();
+    });
+
+    const unsubQuizzes = api.subscribeQuizzes((data) => {
+      setQuizzes(data);
+      checkLoadingFinished();
+    });
+
+    const unsubQuizSubmissions = api.subscribeQuizSubmissions((data) => {
+      setQuizSubmissions(data);
+      checkLoadingFinished();
+    });
+
+    const unsubHomework = api.subscribeHomework((data) => {
+      setHomework(data);
+      checkLoadingFinished();
+    });
+
+    const unsubHomeworkSubmissions = api.subscribeHomeworkSubmissions((data) => {
+      setHomeworkSubmissions(data);
+      checkLoadingFinished();
+    });
+
+    const unsubNotifications = api.subscribeNotifications((data) => {
+      setNotifications(data);
+      checkLoadingFinished();
+    });
+
+    const unsubSettings = api.subscribeSettings((data) => {
+      if (data && data.length > 0) {
+        setSettings(data[0]);
+      }
+      checkLoadingFinished();
+    });
+
+    const unsubGrades = api.subscribeGrades((data) => {
+      setGrades(data);
+      checkLoadingFinished();
+    });
+
+    return () => {
+      unsubStudents();
+      unsubTeachers();
+      unsubEvaluations();
+      unsubClassGroups();
+      unsubSessions();
+      unsubAttendance();
+      unsubTransactions();
+      unsubInvoices();
+      unsubQuestions();
+      unsubQuizzes();
+      unsubQuizSubmissions();
+      unsubHomework();
+      unsubHomeworkSubmissions();
+      unsubNotifications();
+      unsubSettings();
+      unsubGrades();
+    };
   }, []);
 
   const handleRestoreTriggered = (backup: string) => {
-    // Reload everything after import complete
-    loadAllData();
+    // Reload page to re-initialize everything cleanly with the new backup
+    window.location.reload();
   };
 
   // State mutation wrappers that mirror directly in Firestore
@@ -290,6 +333,86 @@ export default function App() {
 
   const handleSaveAttendance = async (rec: AttendanceRecord) => {
     await api.saveAttendance(rec);
+
+    // Check for consecutive absences
+    const updatedAttendance = [
+      ...attendance.filter(a => a.id !== rec.id),
+      rec
+    ];
+
+    const absentRecords = rec.records.filter(r => r.status === 'absent');
+    for (const studentRec of absentRecords) {
+      const studentId = studentRec.studentId;
+      const studentName = studentRec.studentName;
+
+      const studentHistory = updatedAttendance
+        .filter(a => a.classGroupId === rec.classGroupId && a.records.some(r => r.studentId === studentId))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const currentIndex = studentHistory.findIndex(a => a.id === rec.id);
+      if (currentIndex !== -1) {
+        // Case 1: absent in previous session too
+        if (currentIndex >= 1) {
+          const prevRec = studentHistory[currentIndex - 1];
+          const prevStudentRec = prevRec.records.find(r => r.studentId === studentId);
+          if (prevStudentRec && prevStudentRec.status === 'absent') {
+            const date1 = prevRec.date;
+            const date2 = rec.date;
+
+            const alreadyNotified = notifications.some(n =>
+              n.recipientRole === 'parent' &&
+              n.message.includes(studentName) &&
+              n.message.includes(date1) &&
+              n.message.includes(date2) &&
+              n.message.includes(rec.classGroupName)
+            );
+
+            if (!alreadyNotified) {
+              const newNote: Notification = {
+                id: `abs_note_${studentId}_${Date.now()}`,
+                title: `تنبيه غياب متتالي: ${studentName}`,
+                message: `تنبيه لولي الأمر: غاب الطالب (${studentName}) عن حصتين متتاليتين في مجموعة (${rec.classGroupName}) بتواريخ: ${date1} و ${date2}. يرجى المتابعة والحرص على حضور الحصص القادمة لعدم تراكم المنهج.`,
+                recipientRole: 'parent',
+                date: new Date().toISOString().split('T')[0],
+                senderName: 'نظام المتابعة التلقائي'
+              };
+              await handleSaveNotification(newNote);
+            }
+          }
+        }
+
+        // Case 2: absent in next session too (in case of retroactive editing)
+        if (currentIndex < studentHistory.length - 1) {
+          const nextRec = studentHistory[currentIndex + 1];
+          const nextStudentRec = nextRec.records.find(r => r.studentId === studentId);
+          if (nextStudentRec && nextStudentRec.status === 'absent') {
+            const date1 = rec.date;
+            const date2 = nextRec.date;
+
+            const alreadyNotified = notifications.some(n =>
+              n.recipientRole === 'parent' &&
+              n.message.includes(studentName) &&
+              n.message.includes(date1) &&
+              n.message.includes(date2) &&
+              n.message.includes(rec.classGroupName)
+            );
+
+            if (!alreadyNotified) {
+              const newNote: Notification = {
+                id: `abs_note_${studentId}_${Date.now()}`,
+                title: `تنبيه غياب متتالي: ${studentName}`,
+                message: `تنبيه لولي الأمر: غاب الطالب (${studentName}) عن حصتين متتاليتين في مجموعة (${rec.classGroupName}) بتواريخ: ${date1} و ${date2}. يرجى المتابعة والحرص على حضور الحصص القادمة لعدم تراكم المنهج.`,
+                recipientRole: 'parent',
+                date: new Date().toISOString().split('T')[0],
+                senderName: 'نظام المتابعة التلقائي'
+              };
+              await handleSaveNotification(newNote);
+            }
+          }
+        }
+      }
+    }
+
     setAttendance(prev => {
       const idx = prev.findIndex(a => a.id === rec.id);
       if (idx >= 0) {

@@ -40,11 +40,11 @@ export const RoleSwitcher: React.FC<RoleSwitcherProps> = ({
   }, [currentRole]);
 
   const roles: { val: UserRole; label: string; icon: any; color: string }[] = [
-    { val: 'admin', label: 'مدير النظام', icon: Shield, color: 'bg-slate-800 text-white border border-slate-900 shadow-sm' },
+    { val: 'admin', label: 'مدير النظام', icon: Shield, color: 'bg-blue-950 text-indigo-400 border border-blue-900 shadow-sm' },
     { val: 'supervisor', label: 'مشرف السنتر', icon: Users, color: 'bg-blue-800 text-white border border-blue-900 shadow-sm' },
-    { val: 'teacher', label: 'مدرس', icon: GraduationCap, color: 'bg-indigo-700 text-white border border-indigo-800 shadow-sm' },
-    { val: 'student', label: 'طالب', icon: User, color: 'bg-emerald-700 text-white border border-emerald-800 shadow-sm' },
-    { val: 'parent', label: 'ولي أمر', icon: Award, color: 'bg-cyan-700 text-white border border-cyan-800 shadow-sm' },
+    { val: 'teacher', label: 'مدرس', icon: GraduationCap, color: 'bg-indigo-600 text-indigo-950 border border-indigo-700 shadow-sm' },
+    { val: 'student', label: 'طالب', icon: User, color: 'bg-blue-600 text-white border border-blue-700 shadow-sm' },
+    { val: 'parent', label: 'ولي أمر', icon: Award, color: 'bg-indigo-850 text-indigo-50 border border-indigo-900 shadow-sm' },
   ];
 
   const getExpectedPassword = (role: UserRole): string => {

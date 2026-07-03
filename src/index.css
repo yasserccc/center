@@ -4,6 +4,33 @@
 @theme {
   --font-sans: "Cairo", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Premium Blue Theme Hues (Navy and Royal Blue) */
+  --color-blue-50: #f0f6fc;
+  --color-blue-100: #e1edf8;
+  --color-blue-200: #b9d7f2;
+  --color-blue-300: #7eb6eb;
+  --color-blue-400: #4292e0;
+  --color-blue-500: #1d72ca;
+  --color-blue-600: #1059a5;
+  --color-blue-700: #0a4581;
+  --color-blue-800: #093461;
+  --color-blue-900: #072242;
+  --color-blue-950: #041225;
+
+  /* Premium Gold Theme Hues (Rich Metallic Gold) */
+  --color-indigo-50: #fcfbf2;
+  --color-indigo-100: #f8f4ce;
+  --color-indigo-200: #f1e99d;
+  --color-indigo-300: #eade6d;
+  --color-indigo-400: #decb3f;
+  --color-indigo-500: #cbb41b;
+  --color-indigo-600: #ab9410;
+  --color-indigo-700: #8b7608;
+  --color-indigo-800: #6b5a03;
+  --color-indigo-850: #5b4d02;
+  --color-indigo-900: #4b3e01;
+  --color-indigo-950: #2b2300;
 }
 
 body {

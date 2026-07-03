@@ -40,6 +40,13 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     }
   });
 
+  // Filter notifications relevant to this student's consecutive absences
+  const studentAbsenceNotifications = notifications.filter(n => 
+    n.recipientRole === 'parent' && 
+    n.title.includes(student.name) &&
+    n.title.includes('غياب متتالي')
+  );
+
   return (
     <div className="space-y-6">
       {/* Parent Greeting Header */}
@@ -47,6 +54,18 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
         <h2 className="text-lg font-bold">لوحة المتابعة لولي الأمر: والد {student.name} 👨‍👩‍👦</h2>
         <p className="text-xs opacity-90 mt-1">تتبع مستمر للحضور، الغياب، مستوى التحصيل، والمدفوعات لضمان أفضل مسار دراسي لابنكم.</p>
       </div>
+
+      {/* Consecutive Absence Alert Banner */}
+      {studentAbsenceNotifications.map((note) => (
+        <div key={note.id} className="bg-red-50 border border-red-200 rounded-2xl p-4 flex items-start gap-3 text-red-800 shadow-xs animate-pulse">
+          <ShieldAlert className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+          <div>
+            <h3 className="font-bold text-xs text-red-950">{note.title} ⚠️</h3>
+            <p className="text-[11px] text-red-700 mt-1 leading-relaxed font-medium">{note.message}</p>
+            <span className="block text-[9px] text-slate-400 mt-1.5 font-bold">تاريخ التنبيه: {note.date}</span>
+          </div>
+        </div>
+      ))}
 
       {/* Sub Tabs */}
       <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto gap-1">

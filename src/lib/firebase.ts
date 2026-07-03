@@ -10,7 +10,8 @@ import {
   writeBatch,
   query,
   where,
-  getDoc
+  getDoc,
+  onSnapshot
 } from 'firebase/firestore';
 import config from '../../firebase-applet-config.json';
 import { 
@@ -271,6 +272,31 @@ class RealtimeStorage {
     }
   }
 
+  subscribeCollection<T>(key: string, firestoreCol: string, callback: (data: T[]) => void): () => void {
+    // Return unsubscribe function
+    const colRef = collection(db, firestoreCol);
+    return onSnapshot(colRef, (snapshot) => {
+      const list: T[] = [];
+      snapshot.forEach((doc) => {
+        list.push({ id: doc.id, ...doc.data() } as unknown as T);
+      });
+      if (list.length > 0) {
+        this.saveKey(key, list);
+        callback(list);
+      } else {
+        // If empty Firestore, seed it if we have local in-memory data
+        const localData = this.inMemory[key] || [];
+        if (localData.length > 0) {
+          this.seedCollection(firestoreCol, localData);
+        }
+        callback(localData);
+      }
+    }, (error) => {
+      console.warn(`Firestore subscription failed for ${firestoreCol}:`, error);
+      callback(this.inMemory[key] || []);
+    });
+  }
+
   async seedCollection(colName: string, items: any[]) {
     try {
       for (const item of items) {
@@ -442,77 +468,93 @@ export const api = {
   getStudents: () => dbStore.getCollection<Student>(KEYS.STUDENTS, 'students'),
   saveStudent: (student: Student) => dbStore.saveItem(KEYS.STUDENTS, 'students', student.id, student),
   deleteStudent: (id: string) => dbStore.deleteItem(KEYS.STUDENTS, 'students', id),
+  subscribeStudents: (cb: (data: Student[]) => void) => dbStore.subscribeCollection<Student>(KEYS.STUDENTS, 'students', cb),
 
   // Teachers
   getTeachers: () => dbStore.getCollection<Teacher>(KEYS.TEACHERS, 'teachers'),
   saveTeacher: (teacher: Teacher) => dbStore.saveItem(KEYS.TEACHERS, 'teachers', teacher.id, teacher),
   deleteTeacher: (id: string) => dbStore.deleteItem(KEYS.TEACHERS, 'teachers', id),
+  subscribeTeachers: (cb: (data: Teacher[]) => void) => dbStore.subscribeCollection<Teacher>(KEYS.TEACHERS, 'teachers', cb),
 
   // Evaluations
   getEvaluations: () => dbStore.getCollection<TeacherEvaluation>(KEYS.TEACHER_EVALUATIONS, 'evaluations'),
   saveEvaluation: (ev: TeacherEvaluation) => dbStore.saveItem(KEYS.TEACHER_EVALUATIONS, 'evaluations', ev.id, ev),
+  subscribeEvaluations: (cb: (data: TeacherEvaluation[]) => void) => dbStore.subscribeCollection<TeacherEvaluation>(KEYS.TEACHER_EVALUATIONS, 'evaluations', cb),
 
   // Class Groups
   getClassGroups: () => dbStore.getCollection<ClassGroup>(KEYS.CLASS_GROUPS, 'class_groups'),
   saveClassGroup: (group: ClassGroup) => dbStore.saveItem(KEYS.CLASS_GROUPS, 'class_groups', group.id, group),
   deleteClassGroup: (id: string) => dbStore.deleteItem(KEYS.CLASS_GROUPS, 'class_groups', id),
+  subscribeClassGroups: (cb: (data: ClassGroup[]) => void) => dbStore.subscribeCollection<ClassGroup>(KEYS.CLASS_GROUPS, 'class_groups', cb),
 
   // Sessions
   getSessions: () => dbStore.getCollection<Session>(KEYS.SESSIONS, 'sessions'),
   saveSession: (session: Session) => dbStore.saveItem(KEYS.SESSIONS, 'sessions', session.id, session),
   deleteSession: (id: string) => dbStore.deleteItem(KEYS.SESSIONS, 'sessions', id),
+  subscribeSessions: (cb: (data: Session[]) => void) => dbStore.subscribeCollection<Session>(KEYS.SESSIONS, 'sessions', cb),
 
   // Attendance
   getAttendance: () => dbStore.getCollection<AttendanceRecord>(KEYS.ATTENDANCE, 'attendance'),
   saveAttendance: (rec: AttendanceRecord) => dbStore.saveItem(KEYS.ATTENDANCE, 'attendance', rec.id, rec),
   deleteAttendance: (id: string) => dbStore.deleteItem(KEYS.ATTENDANCE, 'attendance', id),
+  subscribeAttendance: (cb: (data: AttendanceRecord[]) => void) => dbStore.subscribeCollection<AttendanceRecord>(KEYS.ATTENDANCE, 'attendance', cb),
 
   // Settings
   getSettings: () => dbStore.getCollection<AppSettings>(KEYS.SETTINGS, 'settings'),
   saveSettings: (settings: AppSettings) => dbStore.saveItem(KEYS.SETTINGS, 'settings', settings.id, settings),
+  subscribeSettings: (cb: (data: AppSettings[]) => void) => dbStore.subscribeCollection<AppSettings>(KEYS.SETTINGS, 'settings', cb),
 
   // Transactions
   getTransactions: () => dbStore.getCollection<Transaction>(KEYS.TRANSACTIONS, 'transactions'),
   saveTransaction: (trans: Transaction) => dbStore.saveItem(KEYS.TRANSACTIONS, 'transactions', trans.id, trans),
   deleteTransaction: (id: string) => dbStore.deleteItem(KEYS.TRANSACTIONS, 'transactions', id),
+  subscribeTransactions: (cb: (data: Transaction[]) => void) => dbStore.subscribeCollection<Transaction>(KEYS.TRANSACTIONS, 'transactions', cb),
 
   // Invoices
   getInvoices: () => dbStore.getCollection<Invoice>(KEYS.INVOICES, 'invoices'),
   saveInvoice: (invoice: Invoice) => dbStore.saveItem(KEYS.INVOICES, 'invoices', invoice.id, invoice),
   deleteInvoice: (id: string) => dbStore.deleteItem(KEYS.INVOICES, 'invoices', id),
+  subscribeInvoices: (cb: (data: Invoice[]) => void) => dbStore.subscribeCollection<Invoice>(KEYS.INVOICES, 'invoices', cb),
 
   // Questions
   getQuestions: () => dbStore.getCollection<Question>(KEYS.QUESTIONS, 'questions'),
   saveQuestion: (q: Question) => dbStore.saveItem(KEYS.QUESTIONS, 'questions', q.id, q),
   deleteQuestion: (id: string) => dbStore.deleteItem(KEYS.QUESTIONS, 'questions', id),
+  subscribeQuestions: (cb: (data: Question[]) => void) => dbStore.subscribeCollection<Question>(KEYS.QUESTIONS, 'questions', cb),
 
   // Quizzes
   getQuizzes: () => dbStore.getCollection<Quiz>(KEYS.QUIZZES, 'quizzes'),
   saveQuiz: (quiz: Quiz) => dbStore.saveItem(KEYS.QUIZZES, 'quizzes', quiz.id, quiz),
   deleteQuiz: (id: string) => dbStore.deleteItem(KEYS.QUIZZES, 'quizzes', id),
+  subscribeQuizzes: (cb: (data: Quiz[]) => void) => dbStore.subscribeCollection<Quiz>(KEYS.QUIZZES, 'quizzes', cb),
 
   // Quiz Submissions
   getQuizSubmissions: () => dbStore.getCollection<QuizSubmission>(KEYS.QUIZ_SUBMISSIONS, 'quiz_submissions'),
   saveQuizSubmission: (sub: QuizSubmission) => dbStore.saveItem(KEYS.QUIZ_SUBMISSIONS, 'quiz_submissions', sub.id, sub),
+  subscribeQuizSubmissions: (cb: (data: QuizSubmission[]) => void) => dbStore.subscribeCollection<QuizSubmission>(KEYS.QUIZ_SUBMISSIONS, 'quiz_submissions', cb),
 
   // Homework
   getHomework: () => dbStore.getCollection<Homework>(KEYS.HOMEWORK, 'homework'),
   saveHomework: (hw: Homework) => dbStore.saveItem(KEYS.HOMEWORK, 'homework', hw.id, hw),
   deleteHomework: (id: string) => dbStore.deleteItem(KEYS.HOMEWORK, 'homework', id),
+  subscribeHomework: (cb: (data: Homework[]) => void) => dbStore.subscribeCollection<Homework>(KEYS.HOMEWORK, 'homework', cb),
 
   // Homework Submissions
   getHomeworkSubmissions: () => dbStore.getCollection<HomeworkSubmission>(KEYS.HOMEWORK_SUBMISSIONS, 'homework_submissions'),
   saveHomeworkSubmission: (sub: HomeworkSubmission) => dbStore.saveItem(KEYS.HOMEWORK_SUBMISSIONS, 'homework_submissions', sub.id, sub),
+  subscribeHomeworkSubmissions: (cb: (data: HomeworkSubmission[]) => void) => dbStore.subscribeCollection<HomeworkSubmission>(KEYS.HOMEWORK_SUBMISSIONS, 'homework_submissions', cb),
 
   // Notifications
   getNotifications: () => dbStore.getCollection<Notification>(KEYS.NOTIFICATIONS, 'notifications'),
   saveNotification: (note: Notification) => dbStore.saveItem(KEYS.NOTIFICATIONS, 'notifications', note.id, note),
   deleteNotification: (id: string) => dbStore.deleteItem(KEYS.NOTIFICATIONS, 'notifications', id),
+  subscribeNotifications: (cb: (data: Notification[]) => void) => dbStore.subscribeCollection<Notification>(KEYS.NOTIFICATIONS, 'notifications', cb),
 
   // Grades
   getGrades: () => dbStore.getCollection<Grade>(KEYS.GRADES, 'grades'),
   saveGrade: (grade: Grade) => dbStore.saveItem(KEYS.GRADES, 'grades', grade.id, grade),
   deleteGrade: (id: string) => dbStore.deleteItem(KEYS.GRADES, 'grades', id),
+  subscribeGrades: (cb: (data: Grade[]) => void) => dbStore.subscribeCollection<Grade>(KEYS.GRADES, 'grades', cb),
 
   // Backup & Restore
   exportBackup: () => dbStore.backupData(),
