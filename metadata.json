@@ -1,0 +1,6 @@
+{
+  "name": "نظام إدارة السنتر التعليمي",
+  "description": "نظام متكامل لإدارة السنتر التعليمي والطلاب والمدرسين والجدولة والمالية بقاعدة بيانات حقيقية",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

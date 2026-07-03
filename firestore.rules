@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Specific match blocks for all collections defined in firebase-blueprint.json
+    match /students/{studentId} {
+      allow read, write: if true;
+    }
+
+    match /teachers/{teacherId} {
+      allow read, write: if true;
+    }
+
+    match /evaluations/{evaluationId} {
+      allow read, write: if true;
+    }
+
+    match /class_groups/{groupId} {
+      allow read, write: if true;
+    }
+
+    match /sessions/{sessionId} {
+      allow read, write: if true;
+    }
+
+    match /attendance/{attendanceId} {
+      allow read, write: if true;
+    }
+
+    match /settings/{settingsId} {
+      allow read, write: if true;
+    }
+
+    match /transactions/{transactionId} {
+      allow read, write: if true;
+    }
+
+    match /invoices/{invoiceId} {
+      allow read, write: if true;
+    }
+
+    match /questions/{questionId} {
+      allow read, write: if true;
+    }
+
+    match /quizzes/{quizId} {
+      allow read, write: if true;
+    }
+
+    match /quiz_submissions/{submissionId} {
+      allow read, write: if true;
+    }
+
+    match /homework/{homeworkId} {
+      allow read, write: if true;
+    }
+
+    match /homework_submissions/{submissionId} {
+      allow read, write: if true;
+    }
+
+    match /notifications/{notificationId} {
+      allow read, write: if true;
+    }
+
+    match /grades/{gradeId} {
+      allow read, write: if true;
+    }
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "student": {
+      "title": "Student",
+      "description": "Student information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "grade": { "type": "string" },
+        "school": { "type": "string" },
+        "studentPhone": { "type": "string" },
+        "parentPhone": { "type": "string" },
+        "groupIds": { "type": "array" },
+        "notes": { "type": "string" },
+        "joinedDate": { "type": "string" },
+        "status": { "type": "string" },
+        "barcode": { "type": "string" },
+        "scans": { "type": "array" },
+        "password": { "type": "string" },
+        "parentPassword": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "teacher": {
+      "title": "Teacher",
+      "description": "Teacher information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "subject": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "salaryType": { "type": "string" },
+        "salaryValue": { "type": "number" },
+        "joinedDate": { "type": "string" },
+        "rating": { "type": "number" },
+        "password": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "evaluation": {
+      "title": "TeacherEvaluation",
+      "description": "Student feedback on teachers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "date": { "type": "string" }
+      },
+      "required": ["id", "teacherId", "studentName"]
+    },
+    "class_group": {
+      "title": "ClassGroup",
+      "description": "Class Group structure",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "subject": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "grade": { "type": "string" },
+        "dayOfWeek": { "type": "string" },
+        "time": { "type": "string" },
+        "room": { "type": "string" },
+        "price": { "type": "number" },
+        "paymentType": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "session": {
+      "title": "Session",
+      "description": "Academic Session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "classGroupId": { "type": "string" },
+        "classGroupName": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "subject": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "room": { "type": "string" },
+        "status": { "type": "string" },
+        "type": { "type": "string" }
+      },
+      "required": ["id", "classGroupId"]
+    },
+    "attendance": {
+      "title": "AttendanceRecord",
+      "description": "Attendance list of a class group on a date",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "classGroupId": { "type": "string" },
+        "classGroupName": { "type": "string" },
+        "date": { "type": "string" },
+        "records": { "type": "array" }
+      },
+      "required": ["id", "classGroupId", "date"]
+    },
+    "settings": {
+      "title": "AppSettings",
+      "description": "Application generic settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "centerName": { "type": "string" },
+        "adminUsername": { "type": "string" },
+        "adminPassword": { "type": "string" }
+      },
+      "required": ["id", "centerName"]
+    },
+    "transaction": {
+      "title": "Transaction",
+      "description": "Financial Transaction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string" },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "type", "category", "amount"]
+    },
+    "invoice": {
+      "title": "Invoice",
+      "description": "Student invoices and payments due",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "billingType": { "type": "string" },
+        "status": { "type": "string" },
+        "paidAmount": { "type": "number" },
+        "classGroupName": { "type": "string" }
+      },
+      "required": ["id", "studentId", "amount"]
+    },
+    "question": {
+      "title": "Question",
+      "description": "Quiz questions bank",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "subject": { "type": "string" },
+        "grade": { "type": "string" },
+        "questionText": { "type": "string" },
+        "options": { "type": "array" },
+        "correctAnswer": { "type": "number" },
+        "points": { "type": "number" }
+      },
+      "required": ["id", "questionText"]
+    },
+    "quiz": {
+      "title": "Quiz",
+      "description": "Academic Quizzes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "grade": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "questions": { "type": "array" },
+        "durationMinutes": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title"]
+    },
+    "quiz_submission": {
+      "title": "QuizSubmission",
+      "description": "Student quiz submission answers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "quizId": { "type": "string" },
+        "quizTitle": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "score": { "type": "number" },
+        "totalPoints": { "type": "number" },
+        "answers": { "type": "object" },
+        "date": { "type": "string" }
+      },
+      "required": ["id", "quizId", "studentId"]
+    },
+    "homework": {
+      "title": "Homework",
+      "description": "Class homework tasks",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "grade": { "type": "string" },
+        "classGroupId": { "type": "string" },
+        "classGroupName": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "description": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title"]
+    },
+    "homework_submission": {
+      "title": "HomeworkSubmission",
+      "description": "Student homework submission files and answers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "homeworkId": { "type": "string" },
+        "homeworkTitle": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "textAnswer": { "type": "string" },
+        "submittedAt": { "type": "string" },
+        "status": { "type": "string" },
+        "grade": { "type": "number" },
+        "teacherComment": { "type": "string" }
+      },
+      "required": ["id", "homeworkId", "studentId"]
+    },
+    "notification": {
+      "title": "Notification",
+      "description": "Center notifications",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "recipientRole": { "type": "string" },
+        "date": { "type": "string" },
+        "senderName": { "type": "string" }
+      },
+      "required": ["id", "title", "message"]
+    },
+    "grade": {
+      "title": "Grade",
+      "description": "School grades",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    }
+  },
+  "firestore": {
+    "students": { "schema": "student", "description": "Collection of students" },
+    "teachers": { "schema": "teacher", "description": "Collection of teachers" },
+    "evaluations": { "schema": "evaluation", "description": "Collection of teacher evaluations" },
+    "class_groups": { "schema": "class_group", "description": "Collection of class groups" },
+    "sessions": { "schema": "session", "description": "Collection of academic sessions" },
+    "attendance": { "schema": "attendance", "description": "Collection of attendance records" },
+    "settings": { "schema": "settings", "description": "Collection of app settings" },
+    "transactions": { "schema": "transaction", "description": "Collection of financial transactions" },
+    "invoices": { "schema": "invoice", "description": "Collection of invoices" },
+    "questions": { "schema": "question", "description": "Collection of bank questions" },
+    "quizzes": { "schema": "quiz", "description": "Collection of quizzes" },
+    "quiz_submissions": { "schema": "quiz_submission", "description": "Collection of quiz submissions" },
+    "homework": { "schema": "homework", "description": "Collection of homework" },
+    "homework_submissions": { "schema": "homework_submission", "description": "Collection of homework submissions" },
+    "notifications": { "schema": "notification", "description": "Collection of center notifications" },
+    "grades": { "schema": "grade", "description": "Collection of school grades" }
+  }
+}
